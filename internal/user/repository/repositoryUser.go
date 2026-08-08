@@ -1,8 +1,10 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"errors"
+	"rental_car/internal/user/entity"
 	"rental_car/internal/user/model"
 	"strconv"
 )
@@ -17,10 +19,10 @@ func NewUserRepository(db *sql.DB) *UserRepository {
 	}
 }
 
-func (r UserRepository) GetUser(userName string) (*model.RespondUser, error) {
-	var u model.RespondUser
+func (r *UserRepository) GetUser(ctx context.Context, userName string) (*entity.User, error) {
+	var u entity.User
 	query := "SELECT id, name, username, email, phone from user where username = ?"
-	err := r.db.QueryRow(query, userName).Scan(&u.ID, &u.Name, &u.UserName, &u.Email, &u.Phone)
+	err := r.db.QueryRowContext(ctx, query, userName).Scan(&u.Id, &u.Name, &u.Username, &u.Email, &u.Phone)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -31,36 +33,36 @@ func (r UserRepository) GetUser(userName string) (*model.RespondUser, error) {
 	return &u, nil
 }
 
-func (r UserRepository) UpdateUser(username string, req *model.RequestUpdateUser) (*model.RespondUser, error) {
-	var u model.RespondUser
+func (r *UserRepository) UpdateUser(ctx context.Context, username string, req *model.RequestUpdateUser) (*entity.User, error) {
+	var u entity.User
 	querySelect := "SELECT id, name, username, email, phone from user where username = ?"
-	err := r.db.QueryRow(querySelect, username).Scan(&u.ID, &u.Name, &u.UserName, &u.Email, &u.Phone)
+	err := r.db.QueryRowContext(ctx, querySelect, username).Scan(&u.Id, &u.Name, &u.Username, &u.Email, &u.Phone)
 	if err != nil {
 		return nil, err
 	}
 
 	queryUpdate := "UPDATE user set name = ?, username = ?, email = ?, phone = ? where id = ?"
-	_, err = r.db.Exec(queryUpdate, req.Name, req.Username, req.Email, req.Phone, u.ID)
+	_, err = r.db.ExecContext(ctx, queryUpdate, req.Name, req.Username, req.Email, req.Phone, u.Id)
 	if err != nil {
 		return nil, err
 	}
 
-	return &model.RespondUser{
-		ID:       u.ID,
+	return &entity.User{
+		Id:       u.Id,
 		Name:     req.Name,
-		UserName: req.Username,
+		Username: req.Username,
 		Email:    req.Email,
 		Phone:    req.Phone,
 	}, nil
 }
 
-func (r UserRepository) DeleteUser(username string) (string, error) {
+func (r *UserRepository) DeleteUser(ctx context.Context, username string) (string, error) {
 	var id int
 	querySelect := "SELECT id from user where username = ?"
-	_ = r.db.QueryRow(querySelect, username).Scan(&id)
+	_ = r.db.QueryRowContext(ctx, querySelect, username).Scan(&id)
 
 	queryDelete := "DELETE from user where username = ?"
-	_, err := r.db.Exec(queryDelete, username)
+	_, err := r.db.ExecContext(ctx, queryDelete, username)
 	if err != nil {
 		return "", errors.New("user not found")
 	}

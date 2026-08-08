@@ -2,6 +2,7 @@ package repository
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"rental_car/internal/booking/entity"
 	"rental_car/internal/booking/model"
 )
 
@@ -21,12 +23,13 @@ func NewRepositoryBooking(db *sql.DB, http *http.Client) *BookingRepository {
 	return &BookingRepository{db: db, http: http}
 }
 
-func (r *BookingRepository) ProsesToCheckout(req *model.Booking) (*model.Booking, error) {
+func (r *BookingRepository) ProsesToCheckout(ctx context.Context, req *model.Booking) (*entity.Booking, error) {
 	queryInsert := `INSERT INTO bookings
     (username, id_car, pickup_date,drop_date, days, discount, tax, status, total_rental_price, grand_total)
 	values (?,?,?,?,?,?,?,?,?,?)`
 
-	rows, err := r.db.Exec(
+	rows, err := r.db.ExecContext(
+		ctx,
 		queryInsert,
 		req.Username,
 		req.IdCar,
@@ -47,7 +50,7 @@ func (r *BookingRepository) ProsesToCheckout(req *model.Booking) (*model.Booking
 		return nil, err
 	}
 
-	var resultBooking model.Booking
+	var resultBooking entity.Booking
 	querySelect := `SELECT id_order,username, id_car, pickup_date,drop_date, days, discount, tax, status, createAt, total_rental_price, grand_total from bookings where id_order = ? and username = ?`
 	err = r.db.QueryRow(querySelect, idOrder, req.Username).Scan(
 		&resultBooking.IdOrder,
@@ -69,10 +72,10 @@ func (r *BookingRepository) ProsesToCheckout(req *model.Booking) (*model.Booking
 	return &resultBooking, nil
 }
 
-func (r *BookingRepository) GetDetailCheckout(idOrder int, username string) (*model.Booking, error) {
+func (r *BookingRepository) GetDetailCheckout(ctx context.Context, idOrder int, username string) (*entity.Booking, error) {
 	querySelect := `SELECT id_order,username, id_car, pickup_date,drop_date, days, discount, tax, status, createAt, total_rental_price, grand_total from bookings where id_order = ? and username = ?`
-	var resultBooking model.Booking
-	err := r.db.QueryRow(querySelect, idOrder, username).Scan(
+	var resultBooking entity.Booking
+	err := r.db.QueryRowContext(ctx, querySelect, idOrder, username).Scan(
 		&resultBooking.IdOrder,
 		&resultBooking.Username,
 		&resultBooking.IdCar,
@@ -94,7 +97,7 @@ func (r *BookingRepository) GetDetailCheckout(idOrder int, username string) (*mo
 	return &resultBooking, nil
 }
 
-func (r *BookingRepository) BookingNow(req *model.PaymentRequest) (*model.GopayChargeResponse, error) {
+func (r *BookingRepository) BookingNow(req *model.PaymentRequest) (*entity.GopayChargeResponse, error) {
 	url := "https://api.sandbox.midtrans.com/v2/charge"
 
 	payload := &model.PaymentRequest{
@@ -137,11 +140,21 @@ func (r *BookingRepository) BookingNow(req *model.PaymentRequest) (*model.GopayC
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("midtrans error: %s", string(bodyByte))
 	}
-	var bookingResp model.GopayChargeResponse
+	var bookingResp entity.GopayChargeResponse
 	err = json.Unmarshal(bodyByte, &bookingResp)
 	if err != nil {
 		return nil, err
 	}
 
 	return &bookingResp, nil
+}
+
+func (r *BookingRepository) CancelOrder(ctx context.Context, idOrder int, username string) error {
+	queryDelete := `DELETE FROM bookings where id_order = ? and username = ?`
+	_, err := r.db.ExecContext(ctx, queryDelete, idOrder, username)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

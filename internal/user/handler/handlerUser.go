@@ -27,7 +27,7 @@ func (u UserHandler) GetUser(c *gin.Context) {
 	username := getUsername.(string)
 	rule := getRule.(string)
 	log.Printf("rule: %v", rule)
-	user, err := u.useCase.GetUser(username)
+	user, err := u.useCase.GetUser(c.Request.Context(), username)
 
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -60,7 +60,7 @@ func (u UserHandler) UpdateUser(c *gin.Context) {
 
 	username := getUsername.(string)
 	log.Printf("log_username: %v", username)
-	updateUseCase, err := u.useCase.UpdateUser(username, req)
+	updateUseCase, err := u.useCase.UpdateUser(c.Request.Context(), username, req)
 	log.Printf("log_updateUseCase: %v", updateUseCase)
 
 	if err != nil {
@@ -80,7 +80,7 @@ func (u UserHandler) DeleteUser(c *gin.Context) {
 	getUsername, _ := c.Get("userName")
 
 	user := getUsername.(string)
-	result, err := u.useCase.DeleteUser(user)
+	result, err := u.useCase.DeleteUser(c.Request.Context(), user)
 	fmt.Println("Result:", result, "Error:", err)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{

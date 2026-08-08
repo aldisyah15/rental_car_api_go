@@ -16,8 +16,8 @@ func NewRepositoryCar(db *sql.DB) *CarRepository {
 
 func (r CarRepository) UploadRentalCar(car *model.RequestCar, urlImages []string) error {
 	urlJson, _ := json.Marshal(urlImages)
-	query := "INSERT INTO detail_car (name, brand, rental_price, image, horse_power, gear, description, seat, stock) VALUES (?,?,?,?,?,?,?,?,?)"
-	_, err := r.db.Exec(query, car.Name, car.Brand, car.RentalPrice, string(urlJson), car.HorsePower, car.Gear, car.Description, car.Seat, car.Stock)
+	query := "INSERT INTO detail_car (name, brand, rental_price, image, horse_power, gear, description, seat, stock, logo) VALUES (?,?,?,?,?,?,?,?,?,?)"
+	_, err := r.db.Exec(query, car.Name, car.Brand, car.RentalPrice, string(urlJson), car.HorsePower, car.Gear, car.Description, car.Seat, car.Stock, car.Logo)
 
 	return err
 }

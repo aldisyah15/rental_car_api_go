@@ -1,19 +1,26 @@
 package useCase
 
 import (
+	repository2 "rental_car/internal/brand/repository"
 	"rental_car/internal/car/model"
 	"rental_car/internal/car/repository"
 )
 
 type CarUseCase struct {
 	repository *repository.CarRepository
+	repoLogo   *repository2.LogoRepository
 }
 
-func NewCarUseCase(car *repository.CarRepository) *CarUseCase {
-	return &CarUseCase{car}
+func NewCarUseCase(car *repository.CarRepository, logo *repository2.LogoRepository) *CarUseCase {
+	return &CarUseCase{car, logo}
 }
 
 func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) error {
+	repoLogo, err := c.repoLogo.GetLogoByName(car.Name)
+	if err != nil {
+		return err
+	}
+
 	cars := &model.RequestCar{
 		Name:        car.Name,
 		Brand:       car.Brand,
@@ -23,9 +30,15 @@ func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) e
 		Gear:        car.Gear,
 		Seat:        car.Seat,
 		Stock:       car.Stock,
+		Logo:        repoLogo.Logo,
 	}
-	err := c.repository.UploadRentalCar(cars, urlImages)
-	return err
+
+	err = c.repository.UploadRentalCar(cars, urlImages)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (c CarUseCase) GetAllCars() (*[]model.ResponseCar, error) {

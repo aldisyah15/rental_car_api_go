@@ -40,7 +40,7 @@ func (h BookingHandler) ProsesToCheckout(c *gin.Context) {
 		return
 	}
 
-	data, err := h.useCase.ProsesToCheckout(&result)
+	data, err := h.useCase.ProsesToCheckout(c.Request.Context(), &result)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -72,7 +72,7 @@ func (h BookingHandler) GetDetailCheckout(c *gin.Context) {
 		return
 	}
 
-	result, err := h.useCase.GetDetailCheckout(id, username)
+	result, err := h.useCase.GetDetailCheckout(c.Request.Context(), id, username)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -95,7 +95,7 @@ func (h BookingHandler) BookingNow(c *gin.Context) {
 		return
 	}
 	idOrder := c.Params.ByName("idOrder")
-	res, err := h.useCase.BookingNow(idOrder, getUsername.(string))
+	res, err := h.useCase.BookingNow(c.Request.Context(), idOrder, getUsername.(string))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -108,4 +108,30 @@ func (h BookingHandler) BookingNow(c *gin.Context) {
 		"data":    res,
 	})
 	return
+}
+
+func (h BookingHandler) CancelOrder(c *gin.Context) {
+	getUsername, _ := c.Get("userName")
+	if getUsername == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"message": "Anda tidak memiliki akses",
+		})
+		return
+	}
+	userName := getUsername.(string)
+
+	idOrderString := c.Param("idOrder")
+	idOrderInt, _ := strconv.Atoi(idOrderString)
+
+	err := h.useCase.CancelOrder(c.Request.Context(), idOrderInt, userName)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": "error",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"message": "tes",
+	})
+
 }

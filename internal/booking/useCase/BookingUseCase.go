@@ -1,9 +1,11 @@
 package useCase
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"log"
+	"rental_car/internal/booking/entity"
 	"rental_car/internal/booking/model"
 	"rental_car/internal/booking/repository"
 	repository2 "rental_car/internal/car/repository"
@@ -21,7 +23,7 @@ func NewUseCaseBooking(repo *repository.BookingRepository, repoCar *repository2.
 	return &BookingUseCase{db: repo, dbCar: repoCar}
 }
 
-func (c BookingUseCase) ProsesToCheckout(req *model.RequestProsesToCheckout) (*model.Booking, error) {
+func (c BookingUseCase) ProsesToCheckout(ctx context.Context, req *model.RequestProsesToCheckout) (*entity.Booking, error) {
 	const taxPersen = 12.0
 	const discount = 50.0
 
@@ -64,7 +66,7 @@ func (c BookingUseCase) ProsesToCheckout(req *model.RequestProsesToCheckout) (*m
 		GrandTotal:       grandTotal,
 	}
 
-	repo, err := c.db.ProsesToCheckout(result)
+	repo, err := c.db.ProsesToCheckout(ctx, result)
 	formattedDate := strings.Split(repo.PickupDate, "T")[0]
 
 	log.Printf("useCase date in booking : %s", formattedDate)
@@ -74,8 +76,8 @@ func (c BookingUseCase) ProsesToCheckout(req *model.RequestProsesToCheckout) (*m
 	return repo, nil
 }
 
-func (c BookingUseCase) GetDetailCheckout(idOrder int, username string) (*model.Booking, error) {
-	result, err := c.db.GetDetailCheckout(idOrder, username)
+func (c BookingUseCase) GetDetailCheckout(ctx context.Context, idOrder int, username string) (*entity.Booking, error) {
+	result, err := c.db.GetDetailCheckout(ctx, idOrder, username)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errors.New("booking not found")
@@ -85,9 +87,9 @@ func (c BookingUseCase) GetDetailCheckout(idOrder int, username string) (*model.
 	return result, nil
 }
 
-func (c BookingUseCase) BookingNow(idOrder string, username string) (*model.GopayChargeResponse, error) {
+func (c BookingUseCase) BookingNow(ctx context.Context, idOrder string, username string) (*entity.GopayChargeResponse, error) {
 	idInt, _ := strconv.Atoi(idOrder)
-	_, err := c.db.GetDetailCheckout(idInt, username)
+	_, err := c.db.GetDetailCheckout(ctx, idInt, username)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errors.New("booking not found")
@@ -106,4 +108,12 @@ func (c BookingUseCase) BookingNow(idOrder string, username string) (*model.Gopa
 	}
 
 	return res, nil
+}
+
+func (c BookingUseCase) CancelOrder(ctx context.Context, idOrder int, username string) error {
+	err := c.db.CancelOrder(ctx, idOrder, username)
+	if err != nil {
+		return err
+	}
+	return nil
 }

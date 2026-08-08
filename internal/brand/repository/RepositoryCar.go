@@ -53,3 +53,17 @@ func (r LogoRepository) GetAllLogo() (*[]model.ResponseLogo, error) {
 
 	return &brans, err
 }
+
+func (r LogoRepository) GetLogoByName(name string) (*model.Brand, error) {
+	QuerySelect := `SELECT logo,name from brand where name = ?`
+	var result model.Brand
+	err := r.db.QueryRow(QuerySelect, name).Scan(
+		&result.Logo,
+		&result.Name,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}

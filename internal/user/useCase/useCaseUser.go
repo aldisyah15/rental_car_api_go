@@ -1,7 +1,9 @@
 package useCase
 
 import (
+	"context"
 	"log"
+	"rental_car/internal/user/entity"
 	"rental_car/internal/user/model"
 	"rental_car/internal/user/repository"
 )
@@ -16,16 +18,16 @@ func NewUserUseCase(username *repository.UserRepository) *UserUseCase {
 	}
 }
 
-func (u UserUseCase) GetUser(username string) (*model.RespondUser, error) {
-	user := &model.RequestUser{
+func (u UserUseCase) GetUser(ctx context.Context, username string) (*entity.User, error) {
+	user := &entity.User{
 		Username: username,
 	}
-	result, err := u.repository.GetUser(user.Username)
+	result, err := u.repository.GetUser(ctx, user.Username)
 	return result, err
 }
 
-func (u UserUseCase) UpdateUser(username string, req model.RequestUpdateUser) (*model.RespondUser, error) {
-	existingUser, err := u.repository.GetUser(username)
+func (u UserUseCase) UpdateUser(ctx context.Context, username string, req model.RequestUpdateUser) (*entity.User, error) {
+	existingUser, err := u.repository.GetUser(ctx, username)
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +38,7 @@ func (u UserUseCase) UpdateUser(username string, req model.RequestUpdateUser) (*
 		existingUser.Name = req.Name
 	}
 	if req.Username != "" {
-		existingUser.UserName = req.Username
+		existingUser.Username = req.Username
 	}
 	if req.Phone != "" {
 		existingUser.Phone = req.Phone
@@ -47,14 +49,14 @@ func (u UserUseCase) UpdateUser(username string, req model.RequestUpdateUser) (*
 
 	user := &model.RequestUpdateUser{
 		Name:     existingUser.Name,
-		Username: existingUser.UserName,
+		Username: existingUser.Username,
 		Phone:    existingUser.Phone,
 		Email:    existingUser.Email,
 	}
-	return u.repository.UpdateUser(username, user)
+	return u.repository.UpdateUser(ctx, username, user)
 }
 
-func (u UserUseCase) DeleteUser(username string) (id string, err error) {
-	id, err = u.repository.DeleteUser(username)
+func (u UserUseCase) DeleteUser(ctx context.Context, username string) (id string, err error) {
+	id, err = u.repository.DeleteUser(ctx, username)
 	return id, err
 }

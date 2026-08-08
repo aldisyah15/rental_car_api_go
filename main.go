@@ -61,13 +61,13 @@ func main() {
 	useCaseUser := useCase3.NewUserUseCase(repoUser)
 	handlerUser := handler3.NewUserHandler(useCaseUser)
 
-	repoCar := repository4.NewRepositoryCar(db)
-	useCaseCar := useCase4.NewCarUseCase(repoCar)
-	handlerCar := handler4.NewHandlerCar(useCaseCar)
-
 	repoLogo := repository5.NewRepositoryLogo(db)
 	useCaseLogo := useCase5.NewUseCaseLogo(repoLogo)
 	handlerLogo := handler5.NewCarHandlerLogo(useCaseLogo)
+
+	repoCar := repository4.NewRepositoryCar(db)
+	useCaseCar := useCase4.NewCarUseCase(repoCar, repoLogo)
+	handlerCar := handler4.NewHandlerCar(useCaseCar)
 
 	repoFavorite := repository6.NewRepositoryFavorite(db)
 	useCasefavorite := useCase6.NewUseCaseFavorite(repoFavorite)
@@ -79,7 +79,6 @@ func main() {
 
 	r.POST("/login", HandlerLogin.LoginUser)
 	r.POST("/register", Handler.CreateUser)
-	r.GET("/car", handlerCar.GetAllCars)
 
 	r.Use(middleware.AuthMiddleware())
 
@@ -88,16 +87,18 @@ func main() {
 	r.DELETE("/user", handlerUser.DeleteUser)
 	r.POST("/user/favorite", handlerFavorite.Favorite)
 	r.GET("/user/favorite", handlerFavorite.GetFavorite)
-
+	r.GET("/car", handlerCar.GetAllCars)
+	
 	r.POST("/car", handlerCar.UploadRentalCar)
 	r.GET("/car/:id", handlerCar.GetCarById)
 
 	r.POST("/logo", handlerLogo.UploadLogo)
 	r.GET("/logo", handlerLogo.GetAllLogo)
 
-	r.POST("/proses-checkout", handlerBooking.ProsesToCheckout)
-	r.GET("/detail-checkout/:idOrder", handlerBooking.GetDetailCheckout)
-	r.POST("/booking/:idOrder", handlerBooking.BookingNow)
+	r.POST("/booking/proses-checkout", handlerBooking.ProsesToCheckout)
+	r.GET("/booking/detail-checkout/:idOrder", handlerBooking.GetDetailCheckout)
+	r.POST("/booking/payment/:idOrder", handlerBooking.BookingNow)
+	r.DELETE("/booking/cancel/:idOrder", handlerBooking.CancelOrder)
 	err = r.Run(":8080")
 	if err != nil {
 		return

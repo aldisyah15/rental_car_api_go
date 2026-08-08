@@ -5,6 +5,7 @@
       <methods>
         <method importPath="database/sql" receiver="*DB" name="Exec" />
         <method importPath="rental_car/internal/auth/login/useCase" receiver="*Login" name="AuthLogin" />
+        <method importPath="database/sql" receiver="*DB" name="ExecContext" />
       </methods>
     </inspection_tool>
     <inspection_tool class="GoResourceLeak" enabled="true" level="WARNING" enabled_by_default="true">
