@@ -87,8 +87,8 @@ func main() {
 	r.DELETE("/user", handlerUser.DeleteUser)
 	r.POST("/user/favorite", handlerFavorite.Favorite)
 	r.GET("/user/favorite", handlerFavorite.GetFavorite)
-	r.GET("/car", handlerCar.GetAllCars)
-	
+	r.GET("/car", handlerCar.GetCars)
+
 	r.POST("/car", handlerCar.UploadRentalCar)
 	r.GET("/car/:id", handlerCar.GetCarById)
 

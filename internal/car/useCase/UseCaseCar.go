@@ -41,8 +41,8 @@ func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) e
 	return nil
 }
 
-func (c CarUseCase) GetAllCars() (*[]model.ResponseCar, error) {
-	cars, err := c.repository.GetAllCars()
+func (c CarUseCase) GetCars() (*[]model.ResponseCar, error) {
+	cars, err := c.repository.GetCars()
 	return cars, err
 }
 

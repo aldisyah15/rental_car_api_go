@@ -74,8 +74,8 @@ func (hc HandlerCar) UploadRentalCar(c *gin.Context) {
 	})
 }
 
-func (hc HandlerCar) GetAllCars(c *gin.Context) {
-	cars, err := hc.UseCaseCar.GetAllCars()
+func (hc HandlerCar) GetCars(c *gin.Context) {
+	cars, err := hc.UseCaseCar.GetCars()
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

@@ -9,6 +9,7 @@ type RequestCar struct {
 	Description string  `form:"description"`
 	Seat        string  `form:"seat"`
 	Stock       int     `form:"stock"`
+	Type        string  `json:"type"`
 	Logo        string  `json:"logo"`
 }
 
@@ -23,5 +24,6 @@ type ResponseCar struct {
 	Description string   `json:"description"`
 	Seat        string   `json:"seat"`
 	Stock       int      `json:"stock"`
+	Type        string   `json:"type"`
 	Logo        string   `json:"logo"`
 }
