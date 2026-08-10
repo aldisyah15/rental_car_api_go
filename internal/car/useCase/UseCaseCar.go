@@ -1,7 +1,9 @@
 package useCase
 
 import (
+	"context"
 	repository2 "rental_car/internal/brand/repository"
+	"rental_car/internal/car/entity"
 	"rental_car/internal/car/model"
 	"rental_car/internal/car/repository"
 )
@@ -16,7 +18,7 @@ func NewCarUseCase(car *repository.CarRepository, logo *repository2.LogoReposito
 }
 
 func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) error {
-	repoLogo, err := c.repoLogo.GetLogoByName(car.Name)
+	repoLogo, err := c.repoLogo.GetLogoByName(car.Brand)
 	if err != nil {
 		return err
 	}
@@ -31,6 +33,7 @@ func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) e
 		Seat:        car.Seat,
 		Stock:       car.Stock,
 		Logo:        repoLogo.Logo,
+		Type:        car.Type,
 	}
 
 	err = c.repository.UploadRentalCar(cars, urlImages)
@@ -41,9 +44,12 @@ func (c CarUseCase) UploadRentalCar(car *model.RequestCar, urlImages []string) e
 	return nil
 }
 
-func (c CarUseCase) GetCars() (*[]model.ResponseCar, error) {
-	cars, err := c.repository.GetCars()
-	return cars, err
+func (c CarUseCase) GetCars(ctx context.Context, req *model.RequestPagination) ([]entity.CarResponse, error) {
+	cars, err := c.repository.GetCars(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return cars, nil
 }
 
 func (c CarUseCase) GetCarById(id int) (*model.ResponseCar, error) {

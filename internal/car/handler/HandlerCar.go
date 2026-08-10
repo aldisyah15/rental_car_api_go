@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log"
 	"net/http"
 	_ "rental_car/internal/car/model"
 	model "rental_car/internal/car/model"
@@ -75,7 +76,17 @@ func (hc HandlerCar) UploadRentalCar(c *gin.Context) {
 }
 
 func (hc HandlerCar) GetCars(c *gin.Context) {
-	cars, err := hc.UseCaseCar.GetCars()
+	pageSizeQuery := c.Query("page_size")
+	currentPage := c.Query("page")
+	pageSizeInt, _ := strconv.Atoi(pageSizeQuery)
+	cuurentPageInt, _ := strconv.Atoi(currentPage)
+	log.Printf("Page size : %v, currentPage : %v", pageSizeInt, currentPage)
+	req := model.RequestPagination{
+		PageSize:    pageSizeInt,
+		CurrentPage: cuurentPageInt,
+	}
+
+	cars, err := hc.UseCaseCar.GetCars(c.Request.Context(), &req)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

@@ -9,7 +9,7 @@ type RequestCar struct {
 	Description string  `form:"description"`
 	Seat        string  `form:"seat"`
 	Stock       int     `form:"stock"`
-	Type        string  `json:"type"`
+	Type        string  `form:"type"`
 	Logo        string  `json:"logo"`
 }
 
@@ -26,4 +26,9 @@ type ResponseCar struct {
 	Stock       int      `json:"stock"`
 	Type        string   `json:"type"`
 	Logo        string   `json:"logo"`
+}
+
+type RequestPagination struct {
+	PageSize    int `json:"page_size"`
+	CurrentPage int `json:"page"`
 }
