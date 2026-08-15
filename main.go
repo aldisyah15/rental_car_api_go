@@ -3,12 +3,16 @@ package main
 import (
 	"log"
 	"net/http"
-	handler2 "rental_car/internal/auth/login/handler"
-	repository2 "rental_car/internal/auth/login/repository"
-	useCase2 "rental_car/internal/auth/login/useCase"
-	"rental_car/internal/auth/register/handler"
-	repoRegister "rental_car/internal/auth/register/repository"
-	useCaseRegister "rental_car/internal/auth/register/useCase"
+	"rental_car/config/env"
+	handler8 "rental_car/internal/auth/Oauth/google/handler"
+	"rental_car/internal/auth/Oauth/google/repository"
+	"rental_car/internal/auth/Oauth/google/useCase"
+	handler2 "rental_car/internal/auth/manual/login/handler"
+	repository2 "rental_car/internal/auth/manual/login/repository"
+	useCase2 "rental_car/internal/auth/manual/login/useCase"
+	"rental_car/internal/auth/manual/register/handler"
+	repoRegister "rental_car/internal/auth/manual/register/repository"
+	useCaseRegister "rental_car/internal/auth/manual/register/useCase"
 	handler7 "rental_car/internal/booking/handler"
 	repository7 "rental_car/internal/booking/repository"
 	useCase7 "rental_car/internal/booking/useCase"
@@ -57,6 +61,10 @@ func main() {
 	UseCaseLogin := useCase2.NewUseCaseLogin(repoLogin)
 	HandlerLogin := handler2.NewLoginHandler(UseCaseLogin)
 
+	repoOauth := repository.NewOauthRepository(db, env.ClientOauthId.GetValue())
+	UseCaseOauth := useCase.NewUseCaseOauth(repoOauth)
+	HandlerOauth := handler8.NewHandlerOauth(UseCaseOauth)
+
 	repoUser := repository3.NewUserRepository(db)
 	useCaseUser := useCase3.NewUserUseCase(repoUser)
 	handlerUser := handler3.NewUserHandler(useCaseUser)
@@ -78,6 +86,7 @@ func main() {
 	handlerBooking := handler7.NewHandlerBooking(useCaseBooking)
 
 	r.POST("/login", HandlerLogin.LoginUser)
+	r.POST("/OauthLogin", HandlerOauth.LoginWithGoogle)
 	r.POST("/register", Handler.CreateUser)
 
 	r.Use(middleware.AuthMiddleware())
@@ -85,6 +94,7 @@ func main() {
 	r.GET("/user", handlerUser.GetUser)
 	r.PATCH("/user", handlerUser.UpdateUser)
 	r.DELETE("/user", handlerUser.DeleteUser)
+	r.POST("/user/uploadProfile", handlerUser.UpdatePhotoProfile)
 	r.POST("/user/favorite", handlerFavorite.Favorite)
 	r.GET("/user/favorite", handlerFavorite.GetFavorite)
 	r.GET("/car", handlerCar.GetCars)

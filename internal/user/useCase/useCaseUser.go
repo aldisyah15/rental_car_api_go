@@ -26,7 +26,7 @@ func (u UserUseCase) GetUser(ctx context.Context, username string) (*entity.User
 	return result, err
 }
 
-func (u UserUseCase) UpdateUser(ctx context.Context, username string, req model.RequestUpdateUser) (*entity.User, error) {
+func (u UserUseCase) UpdateUser(ctx context.Context, username string, urlPhoto string, req model.RequestUpdateUser) (*entity.User, error) {
 	existingUser, err := u.repository.GetUser(ctx, username)
 	if err != nil {
 		return nil, err
@@ -54,6 +54,16 @@ func (u UserUseCase) UpdateUser(ctx context.Context, username string, req model.
 		Email:    existingUser.Email,
 	}
 	return u.repository.UpdateUser(ctx, username, user)
+}
+
+func (u UserUseCase) UploadPhotoProfile(ctx context.Context, urlPhoto string, username string) error {
+	log.Printf("username Usecase :%v", username)
+	err := u.repository.UploadPhotoProfile(ctx, urlPhoto, username)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (u UserUseCase) DeleteUser(ctx context.Context, username string) (id string, err error) {

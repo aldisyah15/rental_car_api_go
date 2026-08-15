@@ -3,8 +3,8 @@ package handler
 import (
 	"log"
 	"net/http"
-	"rental_car/internal/auth/register/model"
-	"rental_car/internal/auth/register/useCase"
+	"rental_car/internal/auth/manual/register/model"
+	"rental_car/internal/auth/manual/register/useCase"
 
 	"github.com/gin-gonic/gin"
 )

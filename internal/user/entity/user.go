@@ -6,4 +6,5 @@ type User struct {
 	Email    string
 	Username string
 	Phone    string
+	Photo    string
 }

@@ -2,7 +2,7 @@ package repository
 
 import (
 	"database/sql"
-	"rental_car/internal/auth/login/model"
+	"rental_car/internal/auth/manual/login/model"
 
 	"golang.org/x/crypto/bcrypt"
 )

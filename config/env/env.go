@@ -9,7 +9,8 @@ func (k EnvKey) GetValue() string {
 }
 
 const (
-	DbDsn     EnvKey = "DB_DSN"
-	DriverDb  EnvKey = "DRIVER_DB"
-	SecretJWT EnvKey = "SECRETJWT"
+	DbDsn         EnvKey = "DB_DSN"
+	DriverDb      EnvKey = "DRIVER_DB"
+	SecretJWT     EnvKey = "SECRETJWT"
+	ClientOauthId EnvKey = "CLIENT_OAUTH_ID"
 )

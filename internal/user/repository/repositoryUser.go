@@ -41,7 +41,7 @@ func (r *UserRepository) UpdateUser(ctx context.Context, username string, req *m
 		return nil, err
 	}
 
-	queryUpdate := "UPDATE user set name = ?, username = ?, email = ?, phone = ? where id = ?"
+	queryUpdate := "UPDATE user set name = ?, username = ?, email = ?, phone = ?, photo = ? where id = ?"
 	_, err = r.db.ExecContext(ctx, queryUpdate, req.Name, req.Username, req.Email, req.Phone, u.Id)
 	if err != nil {
 		return nil, err
@@ -54,6 +54,16 @@ func (r *UserRepository) UpdateUser(ctx context.Context, username string, req *m
 		Email:    req.Email,
 		Phone:    req.Phone,
 	}, nil
+}
+
+func (r *UserRepository) UploadPhotoProfile(ctx context.Context, urlPhoto string, username string) error {
+	queryInsert := `UPDATE user set photo = ? where username = ?`
+	_, err := r.db.ExecContext(ctx, queryInsert, urlPhoto, username)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (r *UserRepository) DeleteUser(ctx context.Context, username string) (string, error) {

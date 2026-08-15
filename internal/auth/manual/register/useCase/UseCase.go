@@ -2,8 +2,8 @@ package useCase
 
 import (
 	"errors"
-	"rental_car/internal/auth/register/model"
-	"rental_car/internal/auth/register/repository"
+	"rental_car/internal/auth/manual/register/model"
+	"rental_car/internal/auth/manual/register/repository"
 )
 
 type AuthCase struct {
